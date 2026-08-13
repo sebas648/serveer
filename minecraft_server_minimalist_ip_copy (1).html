@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Server - Conexión Rápida</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Silkscreen for pixel headers, Inter for readable clean text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #080c14;
+            color: #e2e8f0;
+            background-image: 
+                radial-gradient(circle at 50% 30%, rgba(16, 185, 129, 0.08) 0%, transparent 60%),
+                radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.04) 0%, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        .font-pixel {
+            font-family: 'Silkscreen', monospace;
+        }
+
+        .mc-btn {
+            position: relative;
+            transition: all 0.15s ease;
+            box-shadow: 0px 4px 0px #090d16;
+        }
+
+        .mc-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0px 2px 0px #090d16;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+
+        .modal-blur {
+            backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between items-center antialiased selection:bg-emerald-500 selection:text-slate-900">
+
+    <!-- TOP NAVIGATION / HEADER -->
+    <header class="w-full border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- Logo / Server Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-950 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold shadow-lg shadow-emerald-950/50">
+                    <i class="fa-solid fa-cube text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-pixel text-sm md:text-base text-emerald-400 tracking-wider">MINECRAFT SERVER</h1>
+                    <p class="text-xs text-slate-400 flex items-center gap-1.5">
+                        <span id="header-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block"></span>
+                        <span id="header-status-text">Servidor Activo</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Admin Toggle Button -->
+            <button id="btn-open-admin" class="text-xs bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 px-3 py-1.5 rounded-lg transition-all flex items-center gap-2">
+                <i class="fa-solid fa-key text-amber-400"></i>
+                <span class="hidden sm:inline">Panel Admin</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER - MINIMALIST HERO CARD -->
+    <main class="max-w-2xl mx-auto px-4 py-12 w-full flex-1 flex flex-col justify-center items-center">
+
+        <section class="w-full bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-10 relative overflow-hidden shadow-2xl backdrop-blur-sm text-center">
+            <!-- Subtle background accent glow -->
+            <div class="absolute -right-20 -top-20 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-20 -bottom-20 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col items-center">
+                <!-- Status Badge -->
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold mb-6">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span id="server-motd-badge">¡Conéctate ahora!</span>
+                </div>
+
+                <!-- Main Title -->
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2 tracking-tight">Servidor de Minecraft</h2>
+                <p class="text-slate-400 text-xs sm:text-sm max-w-sm mb-8">
+                    Haz clic en el botón para copiar la dirección e ingresar directamente desde tu juego.
+                </p>
+
+                <!-- CENTRAL IP BOX WITH 1-CLICK COPY -->
+                <div class="w-full bg-slate-950/90 border-2 border-slate-800 hover:border-emerald-500/60 transition-all rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-inner group mb-6">
+                    <div class="flex items-center gap-3 px-3 py-1 w-full sm:w-auto overflow-hidden">
+                        <div class="w-9 h-9 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-emerald-400 flex-shrink-0">
+                            <i class="fa-solid fa-server"></i>
+                        </div>
+                        <div class="text-left truncate">
+                            <span class="text-[10px] text-slate-500 uppercase tracking-widest block font-semibold">DIRECCIÓN DEL SERVIDOR</span>
+                            <span id="server-ip-text" class="font-pixel text-slate-100 text-sm sm:text-base tracking-wider truncate block">server-n717.aternos.me</span>
+                        </div>
+                    </div>
+
+                    <button id="btn-copy-ip" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-slate-950 font-bold px-6 py-3 rounded-lg text-sm transition-all flex items-center justify-center gap-2 flex-shrink-0 shadow-lg shadow-emerald-950/50 mc-btn">
+                        <i class="fa-regular fa-copy text-base"></i>
+                        <span id="btn-copy-text">Copiar Dirección</span>
+                    </button>
+                </div>
+
+                <!-- Server Version Detail -->
+                <div class="flex items-center justify-center gap-6 text-xs text-slate-400 border-t border-slate-800/80 pt-5 w-full">
+                    <div class="flex items-center gap-2 bg-slate-950/50 px-4 py-2 rounded-lg border border-slate-800">
+                        <i class="fa-solid fa-code-branch text-emerald-400"></i>
+                        <span>Versión: <strong id="server-version-text" class="text-slate-200">26.2</strong></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="w-full border-t border-slate-800/60 bg-slate-950/80 py-4 text-center text-xs text-slate-500">
+        <p>Minecraft Server Direct Access &bull; Minimalist Portal</p>
+    </footer>
+
+    <!-- MODAL: ADMIN ACCESS & PANEL -->
+    <div id="modal-admin" class="fixed inset-0 bg-slate-950/85 modal-blur z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-6 shadow-2xl relative">
+            <button id="btn-close-admin" class="absolute top-4 right-4 text-slate-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <!-- AUTH SCREEN -->
+            <div id="admin-auth-view" class="flex flex-col gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Panel de Administración</h3>
+                        <p class="text-xs text-slate-400">Ingresa la clave para modificar la dirección o versión.</p>
+                    </div>
+                </div>
+
+                <form id="form-admin-login" class="flex flex-col gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">Clave de Admin</label>
+                        <input type="password" id="input-admin-pin" required placeholder="Clave por defecto: 1234" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
+                    </div>
+                    <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-xs transition-all mt-1 mc-btn">
+                        Entrar
+                    </button>
+                </form>
+            </div>
+
+            <!-- ADMIN CONTROL PANEL VIEW -->
+            <div id="admin-control-view" class="hidden flex-col gap-5">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-amber-400"></i>
+                        <h3 class="text-base font-bold text-white">Modificar Datos del Servidor</h3>
+                    </div>
+                </div>
+
+                <form id="form-update-server" class="flex flex-col gap-4">
+                    <div>
+                        <label class="block text-xs text-slate-300 font-medium mb-1">Dirección del Servidor</label>
+                        <input type="text" id="admin-ip-input" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-300 font-medium mb-1">Versión de Minecraft</label>
+                        <input type="text" id="admin-version-input" required placeholder="Ej: 26.2" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-300 font-medium mb-1">Mensaje / Estado</label>
+                        <input type="text" id="admin-motd-input" placeholder="Ej: ¡Conéctate ahora!" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-300 font-medium mb-1">Estado</label>
+                        <select id="admin-status-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
+                            <option value="online">🟢 Online / En línea</option>
+                            <option value="maintenance">🟠 En Mantenimiento</option>
+                            <option value="offline">🔴 Offline / Apagado</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-300 font-medium mb-1">Cambiar Clave Admin</label>
+                        <input type="password" id="admin-new-pin-input" placeholder="Opcional" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div class="flex justify-end gap-3 mt-2">
+                        <button type="button" id="btn-logout-admin" class="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white">Cerrar Sesión</button>
+                        <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-2 rounded-xl text-xs transition-all mc-btn">
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // Fixed Default Configuration requested
+        const DEFAULT_CONFIG = {
+            ip: 'server-n717.aternos.me',
+            version: '26.2',
+            motd: '¡Conéctate ahora!',
+            status: 'online',
+            adminPin: '1234'
+        };
+
+        let currentConfig = { ...DEFAULT_CONFIG };
+        let isAdminLoggedIn = false;
+
+        // LOAD DATA FROM LOCALSTORAGE OR USE FIXED DEFAULTS
+        function loadAppData() {
+            const savedConfig = localStorage.getItem('mc_server_config');
+            if (savedConfig) {
+                try {
+                    const parsed = JSON.parse(savedConfig);
+                    currentConfig = { ...DEFAULT_CONFIG, ...parsed };
+                    // Auto-limpieza: eliminar puerto de sesiones guardadas anteriormente
+                    if (currentConfig.ip.includes(':')) {
+                        currentConfig.ip = currentConfig.ip.split(':')[0];
+                        localStorage.setItem('mc_server_config', JSON.stringify(currentConfig));
+                    }
+                } catch (e) {
+                    currentConfig = { ...DEFAULT_CONFIG };
+                }
+            } else {
+                currentConfig = { ...DEFAULT_CONFIG };
+            }
+
+            renderServerInfo();
+        }
+
+        function saveConfig() {
+            localStorage.setItem('mc_server_config', JSON.stringify(currentConfig));
+            renderServerInfo();
+        }
+
+        function renderServerInfo() {
+            document.getElementById('server-ip-text').textContent = currentConfig.ip;
+            document.getElementById('server-version-text').textContent = currentConfig.version;
+            document.getElementById('server-motd-badge').textContent = currentConfig.motd || '¡Conéctate ahora!';
+
+            const statusDot = document.getElementById('header-status-dot');
+            const statusText = document.getElementById('header-status-text');
+
+            if (currentConfig.status === 'online') {
+                statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block';
+                statusText.textContent = 'Servidor Activo';
+                statusText.className = 'text-emerald-400 font-medium';
+            } else if (currentConfig.status === 'maintenance') {
+                statusDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse inline-block';
+                statusText.textContent = 'Mantenimiento';
+                statusText.className = 'text-amber-400 font-medium';
+            } else {
+                statusDot.className = 'w-2 h-2 rounded-full bg-rose-500 inline-block';
+                statusText.textContent = 'Fuera de Línea';
+                statusText.className = 'text-rose-400 font-medium';
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const icon = type === 'success' ? 'fa-check-circle text-emerald-400' : 'fa-exclamation-circle text-amber-400';
+            const border = type === 'success' ? 'border-emerald-500/40' : 'border-amber-500/40';
+
+            toast.className = `pointer-events-auto bg-slate-900 border ${border} text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAppData();
+
+            // 1-Click Copy IP Logic
+            const btnCopy = document.getElementById('btn-copy-ip');
+            const copyText = document.getElementById('btn-copy-text');
+
+            btnCopy.addEventListener('click', () => {
+                // Garantizar únicamente el nombre de host sin puerto ni espacios
+                let ipToCopy = currentConfig.ip.trim();
+                if (ipToCopy.includes(':')) {
+                    ipToCopy = ipToCopy.split(':')[0];
+                }
+                
+                const tempTextArea = document.createElement('textarea');
+                tempTextArea.value = ipToCopy;
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(`Dirección copiada: ${ipToCopy}`);
+                    copyText.textContent = '¡Copiado!';
+                    btnCopy.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                    btnCopy.classList.add('bg-blue-600');
+
+                    setTimeout(() => {
+                        copyText.textContent = 'Copiar Dirección';
+                        btnCopy.classList.remove('bg-blue-600');
+                        btnCopy.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                    }, 2000);
+                } catch (err) {
+                    showToast('Copia manualmente la dirección.', 'error');
+                }
+                document.body.removeChild(tempTextArea);
+            });
+
+            // ADMIN MODAL CONTROLS
+            const modalAdmin = document.getElementById('modal-admin');
+            const btnOpenAdmin = document.getElementById('btn-open-admin');
+            const btnCloseAdmin = document.getElementById('btn-close-admin');
+            const adminAuthView = document.getElementById('admin-auth-view');
+            const adminControlView = document.getElementById('admin-control-view');
+            const formAdminLogin = document.getElementById('form-admin-login');
+            const formUpdateServer = document.getElementById('form-update-server');
+
+            btnOpenAdmin.addEventListener('click', () => {
+                modalAdmin.classList.remove('hidden');
+                if (isAdminLoggedIn) {
+                    showAdminControlPanel();
+                } else {
+                    adminAuthView.classList.remove('hidden');
+                    adminControlView.classList.add('hidden');
+                }
+            });
+
+            btnCloseAdmin.addEventListener('click', () => modalAdmin.classList.add('hidden'));
+
+            // Admin Login Handler
+            formAdminLogin.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const pinInput = document.getElementById('input-admin-pin').value;
+                if (pinInput === currentConfig.adminPin) {
+                    isAdminLoggedIn = true;
+                    showToast('¡Bienvenido Administrador!');
+                    showAdminControlPanel();
+                    document.getElementById('input-admin-pin').value = '';
+                } else {
+                    showToast('Clave incorrecta.', 'error');
+                }
+            });
+
+            function showAdminControlPanel() {
+                adminAuthView.classList.add('hidden');
+                adminControlView.classList.remove('hidden');
+                adminControlView.classList.add('flex');
+
+                document.getElementById('admin-ip-input').value = currentConfig.ip;
+                document.getElementById('admin-version-input').value = currentConfig.version;
+                document.getElementById('admin-motd-input').value = currentConfig.motd;
+                document.getElementById('admin-status-select').value = currentConfig.status;
+            }
+
+            // Save Admin Server Changes
+            formUpdateServer.addEventListener('submit', (e) => {
+                e.preventDefault();
+                currentConfig.ip = document.getElementById('admin-ip-input').value.trim();
+                currentConfig.version = document.getElementById('admin-version-input').value.trim();
+                currentConfig.motd = document.getElementById('admin-motd-input').value.trim();
+                currentConfig.status = document.getElementById('admin-status-select').value;
+
+                const newPin = document.getElementById('admin-new-pin-input').value.trim();
+                if (newPin) {
+                    currentConfig.adminPin = newPin;
+                    document.getElementById('admin-new-pin-input').value = '';
+                }
+
+                saveConfig();
+                showToast('¡Datos del servidor actualizados!');
+                modalAdmin.classList.add('hidden');
+            });
+
+            // Logout Admin
+            document.getElementById('btn-logout-admin').addEventListener('click', () => {
+                isAdminLoggedIn = false;
+                modalAdmin.classList.add('hidden');
+                showToast('Sesión cerrada');
+            });
+        });
+    </script>
+</body>
+</html>
